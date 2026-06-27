@@ -1,0 +1,24 @@
+services:
+  video_mvp:
+    build: .
+    container_name: video_mvp
+    env_file: .env
+    gpus: all
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility,video
+      - BNB_CUDA_VERSION=121
+      - HF_HOME=/app/data/hf_cache
+      - LD_LIBRARY_PATH=/usr/local/cuda/lib64:${LD_LIBRARY_PATH}
+      # опционально: куда смонтирована локальная модель
+      - MISTRAL_MODEL_PATH=/app/data/models/mistral_local
+      - WHISPER_MODEL_PATH=/app/data/models/whisper_large_v3
+    volumes:
+      - ./data:/app/data
+      - ./worker:/app/worker
+      - ./scripts:/app/scripts
+      - ./data/models/mistral_local:/app/data/models/mistral_local:ro
+      - /home/dmitriy/PycharmProjects/video_mvp/data/models/whisper_large_v3:/app/data/models/whisper_large_v3:ro
+    working_dir: /app
+    tty: true
+    command: bash -lc "tail -f /dev/null"
